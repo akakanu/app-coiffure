@@ -1,0 +1,342 @@
+﻿@model Produit;
+@inject AppCoiffure.Data.ApplicationDbContext ApplicationDbContext;
+@{
+
+    Layout = "_Layout_Admin";
+
+}
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<link href="~/css/toastr.css" rel="stylesheet" />
+<script src="~/js/toastr.min.js"></script>
+
+
+
+<div class="content">
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-plain">
+                    <div class="card-header card-header-primary">
+                        <h4 class="card-title mt-0"> Table des produits</h4>
+                        <p class="card-category">Vous pouvez modifier, ajouter ou supprimer des produits</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="product-list">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Nom
+                                        </th>
+                                        <th>
+                                            Description
+                                        </th>
+                                        <th>
+                                            Prix
+                                        </th>
+                                        <th>
+                                            Quantité
+                                        </th>
+                                        <th>
+                                            Catégorie
+                                        </th>
+                                        <th>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var produit in ApplicationDbContext.Produit)
+                                    {
+                                        <tr id="">
+                                            <td>
+                                                @produit.Nom
+                                            </td>
+                                            <td>
+                                                @produit.Description
+                                            </td>
+                                            <td>
+                                                @produit.Prix$
+                                            </td>
+                                            <td>
+                                                x @produit.Quantite
+                                            </td>
+                                            <td>
+                                                @produit.Type
+                                            </td>
+                                            <td>
+                                                <div class="row pull-right">
+                                                    <a href="#" class="btn btn-primary" onclick="modifierProduit('@produit.Id','@produit.Nom','@produit.Description','@produit.Quantite','@produit.Prix','@produit.Type')" data-toggle="modal" data-target="#modifierProduit">Modifier</a>
+                                                    <a href="#" data-toggle="modal" data-target="#supprimerProduit" onclick="supprimerProduit('@produit.Id')" class="btn btn-primary pull-right">Supprimer</a>
+
+                                                </div>
+
+
+                                            </td>
+                                        </tr>
+
+                                    }
+
+                                </tbody>
+
+                            </table>
+                            @*Modal ajout produit*@
+                            <div class="tab-content">
+                                <a href="#" class="btn btn-primary" data-toggle="modal" data-target="#ajouterProduit">Ajouter Produit</a>
+                                <div class="modal fade" id="ajouterProduit">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h3 class="modal-title">Ajouter un produit</h3>
+                                                <a href="#" class="close" data-dismiss="modal">&times;</a>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="produitForm">
+@Html.AntiForgeryToken()
+                                                    <div class="form-group row">
+                                                        <label for="nomProduit" class="col-4 col-form-label">Nom du produit</label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <input asp-for="Nom" id="nomProduit" class="form-control" required="required">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="descriptionProduit" class="col-4 col-form-label">Description</label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <textarea asp-for="Description" id="descriptionProduit" cols="40" rows="2" class="form-control"></textarea>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="quantiteProduit" class="col-4 col-form-label">Quantité</label>
+                                                        <div class="col-3" style="margin-top:8px;">
+                                                            <input asp-for="Quantite" id="quantiteProduit" class="form-control" required="required">
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="prix" class="col-4 col-form-label">Prix</label>
+                                                        <div class="col-3">
+                                                            <input asp-for="Prix" id="text" class="form-control">
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="typeProduit" class="col-4 col-form-label">Type de produit</label>
+                                                        <div class="col-8">
+                                                            <select asp-for="Type" id="typeProduit" class="custom-select" required="required">
+                                                                <option value="shampoing">Shampoing</option>
+                                                                <option value="accessoire">Accessoire</option>
+                                                                <option value="service">Service</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                                <div style="text-align: center; display: none" id="loaderDiv">
+                                                    <img src="~/images/loading.gif" width="150" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <input type="reset" value="Enregistrer" class="btn btn-success" id="addProduct" />
+                                                <a href="#" id="annulerBtn" class="btn btn-default" data-dismiss="modal">Annuler</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*Modal modifier produit*@
+                            <div class="tab-content">
+
+                                <div class="modal fade" id="modifierProduit">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h3 class="modal-title">Modifier un produit</h3>
+                                                <a href="#" class="close" data-dismiss="modal">&times;</a>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="produitFormModif">
+@Html.AntiForgeryToken()
+                                                    <input asp-for="Id" hidden id="idProduit" />
+                                                    <div class="form-group row">
+                                                        <label for="nomProduit" class="col-4 col-form-label">Nom du produit</label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <input asp-for="Nom" id="nomProduitModif" class="form-control" required="required">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="descriptionProduit" class="col-4 col-form-label">Description</label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <textarea asp-for="Description" id="descriptionProduitModif" cols="40" rows="2" class="form-control"></textarea>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="quantiteProduit" class="col-4 col-form-label">Quantité</label>
+                                                        <div class="col-3" style="margin-top:8px;">
+                                                            <input asp-for="Quantite" id="quantiteProduitModif" class="form-control" required="required">
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="prix" class="col-4 col-form-label">Prix</label>
+                                                        <div class="col-3">
+                                                            <input asp-for="Prix" id="prixProduitModif" class="form-control">
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="typeProduit" class="col-4 col-form-label">Type de produit</label>
+                                                        <div class="col-8">
+                                                            <select asp-for="Type" id="typeProduitModif" class="custom-select" required="required">
+
+
+                                                                <option value="shampoing">Shampoing</option>
+                                                                <option value="accessoire">Accessoire</option>
+                                                                <option value="service">Service</option>
+
+
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                                <div style="text-align: center; display: none" id="loaderDiv">
+                                                    <img src="~/images/loading.gif" width="150" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <input type="reset" value="Modifier" class="btn btn-success" id="modifierProduitBtn" />
+                                                <a href="#" id="annulerBtn" class="btn btn-default" data-dismiss="modal">Annuler</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*Modal supprimer*@
+                                <div class="tab-content">
+                                    <div class="modal fade" id="supprimerProduit">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h3 class="modal-title">Supprimer ce produit</h3>
+                                                    <a href="#" class="close" data-dismiss="modal">&times;</a>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Voulez-vous vraiment supprimer ce produit ?
+                                                    <form id="supprimerForm">
+@Html.AntiForgeryToken()
+                                                        <input asp-for="Id" hidden id="idSupp" />
+                                                    </form>
+                                                    <div style="text-align: center; display: none" id="loaderDiv">
+                                                        <img src="~/images/loading.gif" width="150" />
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <input type="reset" value="Supprimer" class="btn btn-success" id="supprimerBtn" />
+                                                    <a href="#" id="annulerBtn" class="btn btn-default" data-dismiss="modal">Annuler</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "newestOnTop": false,
+            "progressBar": false,
+            "positionClass": "toast-bottom-right",
+            "preventDuplicates": false,
+            "onclick": null,
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "5000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+        }
+        $('#addProduct').on('hidden.bs.modal', function () {
+            $(this).find('form').trigger('reset');
+        });
+        $("#addProduct").click(function () {
+            $("#addProduct").prop("disabled", true);
+            $("#loaderDiv").show();
+            var myFormData = $("#produitForm").serialize();
+            $.ajax({
+                type: "POST",
+                url: "/Admin/AjouterProduit",
+                data: myFormData,
+                success: function () {
+                    $("#loaderDiv").hide();
+                    $("#addProduct").prop("disabled", false);
+                    $("#ajouterProduit").modal("hide");
+                    $("#produitForm").trigger("reset");
+                    $('#product-list').load(document.URL + ' #product-list');
+                    toastr.success("Produit ajouté avec succès");
+
+                }
+
+            })
+        });
+        $("#modifierProduitBtn").click(function () {
+            $("#modifierProduitBtn").prop("disabled", true);
+            $("#loaderDiv").show();
+            var myFormData = $("#produitFormModif").serialize();
+            $.ajax({
+                type: "POST",
+                url: "/Admin/ModifierProduit",
+                data: myFormData,
+                success: function () {
+                    $("#loaderDiv").hide();
+                    $("#modifierProduitBtn").prop("disabled", false);
+                    $("#modifierProduit").modal("hide");
+                    $("#produitFormModif").trigger("reset");
+                    $('#product-list').load(document.URL + ' #product-list');
+                    toastr.success("Produit modifié avec succès");
+
+                }
+
+            })
+        });
+        $("#supprimerBtn").click(function () {
+            $("#supprimerBtn").prop("disabled", true);
+            $("#loaderDiv").show();
+            var myFormData = $("#supprimerForm").serialize();
+            $.ajax({
+                type: "POST",
+                url: "/Admin/SupprimerProduit",
+                data: myFormData,
+                success: function () {
+
+                    $("#loaderDiv").hide();
+                    $("#supprimerBtn").prop("disabled", false);
+                    $("#supprimerProduit").modal("hide");
+                    $("#supprimerForm").trigger("reset");
+                    $('#product-list').load(document.URL + ' #product-list');
+                    toastr.success("Produit supprimé avec succès");
+
+                }
+
+            })
+        });
+    })
+    function modifierProduit(id, nom, description, quantite, prix, type) {
+        $("#nomProduitModif").val(nom);
+        $("#prixProduitModif").val(prix);
+        $("textarea#descriptionProduitModif").val(description);
+        $("#quantiteProduitModif").val(quantite);
+        $("#typeProduitModif").val(type);
+        $("#idProduit").val(id);
+    }
+    function supprimerProduit(id) {
+        $("#idSupp").val(id);
+    }
+</script>

@@ -1,0 +1,77 @@
+﻿@model EspaceClient
+@{
+  
+    Layout = "_Layout_EspClient";
+}
+<!-- entete -->
+<div class="container" style="padding-right:50px">
+    <!-- /container -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Rendez-vous -->
+            <div class="col-md-12">
+                <div class="row mt centered ">
+                    <div class="col-lg-7 col-lg-offset-2">
+                        <h1>Historique de rendez-vous</h1>
+                        <hr>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body table-responsive" align="left">
+                        <table class="table table-hover" style="font-size:1.4em!important">
+                            <thead class="text-success">
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Date/Heure</th>
+                                    <th>Coiffeur(se)</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Reservations)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (item.Service != null)
+                                            {
+                                                @item.Service.Nom;
+                                            }
+                                            else
+                                            {
+                                                @null;
+                                            }
+                                        </td>
+                                        <td> @item.Date.ToString("yyyy-MM-dd") @item.Heure.ToString("HH:mm:ss") </td>
+                                        <td>
+                                            @if (item.Employe != null)
+                                            {
+                                                @item.Employe.Nom;
+                                            }
+                                            else
+                                            {
+                                                @null;
+                                            }
+                                        </td>
+                                        <td>
+                                            <a class="btn btn-primary" href="@Url.Action("UpdateRendezVous", "EspaceClient", new { id = item.ReservationId })"> modifier </a>
+                                            <form method="post" asp-controller="EspaceClient" asp-action="DeleteRendezVous" asp-route-id="@item.ReservationId" style="display:inline" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"> supprimer </button></form>
+                                        </td>
+                                        @*<td>
+                                            <form method="post" asp-controller="EspaceClient" asp-action="DeleteRendezVous" asp-route-id="@item.ReservationId" style="display:inline" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"> supprimer </button></form>
+                                        </td>*@
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+      
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,83 @@
+﻿@model AppCoiffure.Models.Reservation
+
+@{
+    Layout = "_Layout_EspClient";
+    // Listes préparées par le contrôleur (plus de liste statique partagée).
+    var services = ViewData["Services"] as IEnumerable<Service> ?? [];
+    var employes = ViewData["Employes"] as IEnumerable<Utilisateur> ?? [];
+}
+
+<div>
+    <a asp-action="EspaceClient" asp-controller="EspaceClient" class="btn btn-block">Retour</a>
+</div>
+@using (Html.BeginForm("CreateRendezVous", "EspaceClient", FormMethod.Post))
+{
+    <div class="row" style="padding:20px">
+        <div class="col-md-4">
+            <input asp-for="ReservationId" hidden="hidden" />
+            <table style="border:2px">
+                <tr>
+                    <td>
+                        <label asp-for="Date" class="control-label"> Date :</label>
+                    </td>
+                    <td>
+                        @Html.TextBox("Date", @Model.Date, @Model.Date.ToString("yyyy-MM-dd"), new { @class = "form-control", type = "date" })
+                        <span asp-validation-for="Date"  class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label asp-for="Heure" class="control-label"> Heure :</label>
+                    </td>
+                    <td>
+                        @Html.TextBox("Heure", @Model.Heure, @Model.Heure.ToString("HH:mm"), new { @class = "form-control", type = "time" })
+                        <span asp-validation-for="Heure" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label asp-for="Service" class="control-label"> Service:</label>
+                    </td>
+                    <td>
+                        <select asp-for="Service.ServiceId" style="min-width:165px">
+                            <option value="0">(choisir un service)</option>
+                            @foreach (var srv in services)
+                            {
+                                <option value="@srv.ServiceId">@srv.Nom</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Service.ServiceId" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label asp-for="Employe">Employe </label>
+                    </td>
+                    <td>
+                        <select asp-for="Employe.Id" style="min-width:165px">
+
+                            <option value="">(peu importe)</option>
+                            @foreach (var emp in employes)
+                            {
+                                <option value="@emp.Id">@emp.Nom @emp.Prenom</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label asp-for="Description" class="control-label"> Description :</label>
+                    </td>
+                    <td>
+                        <textarea asp-for="Description" rows="4" cols="50" placeholder="Précisez votre demande..."></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <input type="submit" value="Enregistrer" class="btn btn-primary" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+}

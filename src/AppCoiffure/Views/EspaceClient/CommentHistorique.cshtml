@@ -1,0 +1,60 @@
+﻿@model EspaceClient
+@{
+  
+    Layout = "_Layout_EspClient";
+}
+
+<div class="container" style="padding-right:50px">
+    <!-- /container -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Commentaire -->
+            <div class="col-md-12">
+                <div class="row mt centered ">
+                    <div class="col-lg-7 col-lg-offset-2">
+                        <h1>Historique de commentaire</h1>
+                        <hr>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div align="left">
+                            <table class="table table-hover" style="font-size:1.4em!important">
+                                <thead class="text-success">
+                                    <tr>
+                                        <th>Auteur</th>
+                                        <th>Commentaires</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Commentaires)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <img src="https://bootdey.com/img/Content/user_1.jpg" alt="" class="img-circle" style="width:30px">
+                                            </td>
+                                            <td> @item.Description </td>
+                                            <td>
+                                                <a class="btn btn-primary" href="@Url.Action("UpdateCommentaire", "EspaceClient", new { id = item.Id })"> modifier </a>
+                                            </td>
+                                            <td>
+                                                <form method="post" asp-controller="EspaceClient" asp-action="DeleteCommentaire" asp-route-id="@item.Id" style="display:inline" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"> Supprimer</button></form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+

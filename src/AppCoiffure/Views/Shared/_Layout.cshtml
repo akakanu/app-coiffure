@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - AppCoiffure</title>
+    <link rel="stylesheet" href="~/css/style.css" />
+    <link rel="stylesheet" href="~/css/main.css" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+    <script src="~/js/site.js"></script>
+    <script src="~/js/main.js"></script>
+    @*<script src="~/js/jquery.min.js"></script>
+    <script src="~/js/jquery.poptrox.min.js"></script>
+    <script src="~/js/jquery.scrolly.min.js"></script>
+    <script src="~/js/jquery.scrollex.min.js"></script>
+    <script src="~/js/skel.min.js"></script>
+    <script src="~/js/util.js"></script>*@
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+
+</head>
+<body class="bodyApp">
+    <div id="page-container">
+        <div id="content-wrap">
+            <nav id="navbar-coiffure" class="navbar navbar-inverse">
+                <div class="container-fluid">
+                    <div class="navbar-header">
+                        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </button>
+                        <a class="navbar-brand" href="@Url.Action("Index", "Home")">Abiba Coiffure</a>
+                    </div>
+                    <div class="collapse navbar-collapse" id="myNavbar">
+                        <ul class="nav navbar-nav">
+                            @*<li><a href="@Url.Action("Index", "Home")">Accueil</a></li>*@
+                            <li><a href="@Url.Action("Boutique", "Home")">Boutique</a></li>
+                            <li><a href="#" data-toggle="modal" data-target="#modalNosServices">Nos services</a></li>
+                            <li><a href="#" data-toggle="modal" data-target="#modalNousJoindre">Nous joindre</a></li>
+                            @*<li><a href="#apropos">À propos</a></li>*@
+                        </ul>
+                        <ul class="nav navbar-nav navbar-right">
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                @if (User.IsInRole("Client"))
+                                {
+                                    <li><a href="@Url.Action("EspaceClient", "EspaceClient")"><span class="glyphicon glyphicon-user"></span>Espace Client</a></li>
+                                }
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Index", "Admin")"><span class="glyphicon glyphicon-user"></span>Espace Admin</a>
+                                    </li>
+                                }
+                                @if (User.IsInRole("Employe"))
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Index", "Admin")"><span class="glyphicon glyphicon-user"></span>Espace Employé</a>
+                                    </li>
+                                }
+
+                                <li>
+                                    <a href="#" onclick="document.getElementById('logoutForm').submit(); return false;"><span class="glyphicon glyphicon-log-out"></span>Se déconnecter</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li>
+                                    <a asp-area="Identity" asp-page="/Account/Login"><span class="glyphicon glyphicon-log-in"></span> Se connecter</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+                <div class="modal fade" id="modalNousJoindre" role="dialog">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-body backgroundModal" style="width:auto">
+                                <div class="content content-center">
+                                    <header>
+                                        <h2 class="text-center">Nous joindre</h2>
+                                        <p class="text-center">Vous voulez un rendez-vous avec une de nos talentueuses coiffeuses? N'attendez plus!</p>
+                                    </header>
+                                    <div class="box">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <img style="height:40px" src="../../images/iconeAdr.jpg" alt="">
+                                                <ul>
+                                                    <li>510 chemin de la canadiére </li>
+                                                    <li>Québec, Qc G1J 2B4</li>
+                                                    <li>999-999-999</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <h3>Heure d'ouverture</h3>
+                                                <ul>
+                                                    <li>Lundi : 10h00 à 16h30  </li>
+                                                    <li>Mardi : 10h00 à 16h30</li>
+                                                    <li>Mercredi : 10h00 à 16h30</li>
+                                                    <li>Jeudi : 10h00 à 20h00 </li>
+                                                    <li>Vendredi : 10h00 à 20h00</li>
+                                                    <li>Samedi : 9h30 à 17h00</li>
+                                                    <li>Dimanche : fermé</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-ms-3">
+                                                <b> <p>Veuillez noter que nos heures d’ouvertures sont sujettes à changement sans préavis</p> </b>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="btn-fermer-modal col-12">
+                                    <button type="button" class="button" data-dismiss="modal"> Fermer </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="modalNosServices" role="dialog">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-body backgroundModal">
+                                <header>
+                                    <h2 style="font-style:italic; text-align:center">Nos differents services</h2>
+                                </header>
+                                <div class="box">
+                                    <div class="row" style="margin-top:20px">
+                                        <div class="col-auto">
+                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            <h2 style="text-align:center">Coiffure </h2>
+                                            <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                                            <ul style="text-align:center">
+
+                                                <li>Brochin</li>
+                                                <li>lissage</li>
+                                                <li>lissage</li>
+                                            </ul>
+
+                                        </div>
+
+                                        <div class="col-auto">
+                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            <h2 style="font-style:italic; text-align:center">Coiffure </h2>
+                                            <b style="color:deeppink;"> A partir de 20$</b>
+                                            <ul style="text-align:center">
+                                                <li>Brochin</li>
+                                                <li>lissage</li>
+                                                <li>lissage</li>
+                                            </ul>
+
+                                        </div>
+
+                                        <div class="col-auto">
+                                            @* <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            <h2 style="text-align:center">Peruque</h2>
+                                            <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                                            <ul style="text-align:center">
+                                                <li>naturel</li>
+                                                <li> <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Synthetique</a></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="col-auto">
+                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            <h2 style=" text-align:center">Coiffure </h2>
+                                            <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                                            <ul style="text-align:center">
+                                                <li>Brochin</li>
+                                                <li>lissage</li>
+                                                <li>lissage</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="btn-fermer-modal">
+                                    <button type="button" class="button" data-dismiss="modal"> Fermer </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="container">
+                <partial name="_CookieConsentPartial" />
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer id="footer">
+
+            <!-- Icons -->
+            <ul class="actions">
+                <li><a href="https://www.twitter.com/" class="icon fa-twitter"><span class="label">Twitter</span></a></li>
+                <li><a href="https://www.facebook.com/abiba.karim.56" class="icon fa-facebook-f"><span class="label">Facebook</span></a></li>
+                <li><a href="https://www.instagram.com/" class="icon fa-instagram"><span class="label">Instagram</span></a></li>
+            </ul>
+
+            <!-- Menu -->
+            <ul class="menu">
+                <li>&copy; Untitled</li>
+                <li>Design: Powerful Team</li>
+            </ul>
+        </footer>
+    </div>
+    @RenderSection("Scripts", required: false)
+
+<form id="logoutForm" method="post" asp-controller="Home" asp-action="Logout" style="display:none"></form>
+</body>
+
+</html>

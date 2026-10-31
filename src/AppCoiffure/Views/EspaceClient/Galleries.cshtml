@@ -1,0 +1,50 @@
+﻿@model EspaceClient
+@{
+
+    Layout = "_Layout_EspClient";
+}
+    <div class="container" style="padding-right:50px">
+        <div class="row mt centered ">
+            <div class="col-lg-5 col-lg-offset-3">
+                <h1>Mon Album Photo</h1>
+                <hr>
+            </div>
+        </div>
+        
+        <!-- /galleries photo-->
+        <div class="container" style="margin-right:50px;margin-left:-20px">
+            @for (int coef = 0; coef < (int)Model.Posts.Count / 3; coef++)
+            {
+                <div class="form-group row">
+                    @for (int i = (coef * 3); i < ((coef * 3) + 3); i++)
+                    {
+                        if (i < Model.Posts.Count)
+                        {
+                            var post = Model.Posts[i];
+                            <div class="col-sm-4">
+                                <form method="post" asp-controller="EspaceClient" asp-action="DeletePost" asp-route-id="@post.PostId" style="display:inline;position:absolute" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                                <a href="~/images/galerie/@post.Image" class="image fit"><img src="~/images/galerie/@post.Image" title="@post.Titre" alt="@post.Commentaire" style="width:98%;height:250px" /></a>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+            @if ((double)Model.Posts.Count / 3 - ((int)Model.Posts.Count / 3) > 0)
+            {
+                <div class="form-group row">
+                    @for (int i = (((int)Model.Posts.Count / 3) * 3); i < Model.Posts.Count; i++)
+                    {
+                        var post = Model.Posts[i];
+                        <div class="col-sm-4">
+                            <form method="post" asp-controller="EspaceClient" asp-action="DeletePost" asp-route-id="@post.PostId" style="display:inline;position:absolute" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                            <a href="~/images/galerie/@post.Image" class="image fit"><img src="~/images/galerie/@post.Image" title="@post.Titre" alt="@post.Commentaire" style="width:98%;height:250px" /></a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <br />
+    </div>
+
+
+

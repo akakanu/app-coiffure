@@ -1,0 +1,33 @@
+﻿@model AppCoiffure.Models.Commentaire
+@using AppCoiffure.Controllers
+
+
+@{
+    Layout = "_Layout_EspClient";
+
+}
+
+<div>
+    <a asp-action="EspaceClient" asp-controller="EspaceClient" class="btn btn-block">Retour</a>
+</div>
+@using (Html.BeginForm("SaveComment", "EspaceClient", FormMethod.Post))
+{
+    <div align="center" class="row" style="padding:20px">
+        <div class="form-group row">
+            <div class="col-sm-10">
+                <input asp-for="Id" hidden="hidden" />
+                <div class="form-group row">
+                    <label for="description" class="col-sm-4 col-form-label">Description : </label>
+                    <div class="col-sm-3">
+                        <textarea asp-for="Description" rows="4" cols="50" placeholder="write a description..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <input type="submit" value=" Ajouter " class="btn btn-primary" />
+        </div>
+
+        <div class="col-md-4">
+        </div>
+    </div>
+}
+

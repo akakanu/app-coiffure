@@ -1,0 +1,161 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    Layout = "_Layout";
+}
+
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial;
+        }
+
+        /* Style the tab */
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+        }
+
+            /* Style the buttons inside the tab */
+            .tab button {
+                background-color: inherit;
+                float: left;
+                border: none;
+                outline: none;
+                cursor: pointer;
+                padding: 14px 16px;
+                transition: 0.3s;
+                font-size: 17px;
+            }
+
+                /* Change background color of buttons on hover */
+                .tab button:hover {
+                    background-color: #ddd;
+                }
+
+                /* Create an active/current tablink class */
+                .tab button.active {
+                    background-color: #ccc;
+                }
+
+        /* Style the tab content */
+        .tabcontent {
+            display: none;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-top: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Réservation -->
+
+    <div class="tab" style="margin-top:55px">
+        <button class="tablinks" onclick="openCity(event, 'CreerCompte')" id="defaultOpen">Creer un compte</button>
+        <button class="tablinks" onclick="openCity(event, 'Connexion')">Connexion</button>
+    </div>
+
+    <!-- Tab content -->
+    <div id="CreerCompte" class="tabcontent">
+        <div class="form-group row">
+            <div class="col-sm-10">
+                @*@using (Html.BeginForm("RechercheNonPtsExist", "Home", FormMethod.Post))
+                    {*@
+                <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">nom : </label>
+                    <div class="col-sm-2">
+                        <input id="nom" class="input-group-text "> <br />
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label for="Username" class="col-sm-3 col-form-label">Username : </label>
+                    <div class="col-sm-3">
+                        <input type="text" id="username" class="input-group-text"> <br />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="email " class="col-sm-3 col-form-label">Email  :</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="email " class="input-group-text"> <br />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="motPasse" class="col-sm-3 col-form-label">Mot de passe :</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="motPasse" class="input-group-text"> <br />
+                    </div>
+                </div>
+                <div class="form-group row">
+
+                    <label for="confirmPwd" class="col-sm-3 col-form-label">Confirm mot de passe :</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="confirmPwd" class="input-group-text"> <br />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-4 align-right">
+                        <button id="creer">creer un compte</button>
+                    </div>
+                </div>
+                @*}*@
+
+            </div>
+        </div>
+    </div>
+
+    <div id="Connexion" class="tabcontent">
+        <div class="form-group row">
+            <div class="col-sm-10">
+                @*@using (Html.BeginForm("RechercheNonPtsExist", "Home", FormMethod.Post))
+                    {*@
+                <div class="form-group row">
+                    <label for="Username" class="col-sm-3 col-form-label">Username : </label>
+                    <div class="col-sm-3">
+                        <input type="text" id="username" class="input-group-text"> <br />
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label for="motPasse" class="col-sm-3 col-form-label">Mot de passe :</label>
+                    <div class="col-sm-3">
+                        <input type="text" id="motPasse" class="input-group-text"> <br />
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-sm-4 align-right">
+                        <button id="creer">Connexion</button>
+                    </div>
+                </div>
+                @*}*@
+
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function openCity(evt, cityName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(cityName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // Get the element with id="defaultOpen" and click on it
+        document.getElementById("defaultOpen").click();
+    </script>
+</body>
+</html>

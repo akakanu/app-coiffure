@@ -1,0 +1,257 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@inject Microsoft.AspNetCore.Identity.UserManager<Utilisateur> UserManager;
+@inject Microsoft.AspNetCore.Identity.RoleManager<IdentityRole> roles;
+@model EmployeView;
+
+
+
+@{
+
+    Layout = "_Layout_Admin";
+
+}
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<link href="~/css/toastr.css" rel="stylesheet" />
+<script src="~/js/toastr.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+
+<div class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-plain">
+                    <div class="card-header card-header-primary">
+                        <h4 class="card-title mt-0"> Gestion des employés </h4>
+                        <p class="card-category">Vous pouvez modifier, ajouter ou supprimer des employés</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="employes-list" class="table table-sm table-bordered table-bordered">
+                                <tr><th>Identifiant</th><th>Prénom</th><th>Nom</th><th>Supprimer l'employé</th></tr>
+                                @foreach (var user in UserManager.Users)
+                                {
+                                    if (!user.UserName.Equals("Admin") && !user.Fonction.Equals("Client"))
+                                    {
+
+                                        <tr>
+                                            <td>@user.UserName</td>
+                                            <td>@user.Prenom</td>
+                                            <td>@user.Nom</td>
+
+                                            <td>
+                                                <a href="#" data-toggle="modal" data-target="#supprimerEmp" class="btn btn-sm btn-danger" onclick="supprimerEmploye('@user.UserName')" >
+                                                    Supprimer
+                                                </a>
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </table>
+                            <a href="#" data-toggle="modal" data-target="#ajouterEmploye" class="btn btn-primary pull-left">Ajouter un employé</a>
+
+                            @*Modal ajout emp*@
+                            <div class="tab-content">
+
+                                <div class="modal fade" id="ajouterEmploye">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h3 class="modal-title">Ajouter un employé</h3>
+                                                <a href="#" class="close" data-dismiss="modal">&times;</a>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="empForm">
+@Html.AntiForgeryToken()
+                                                    <div class="form-group row">
+                                                        <label for="nomProduit" class="col-4 col-form-label">Prénom </label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <input asp-for="Prenom" id="prenomEmploye" class="form-control" required="required">
+                                                            <span asp-validation-for="Prenom" class="text-danger"></span>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="descriptionProduit" class="col-4 col-form-label">Nom </label>
+                                                        <div class="col-8" style="margin-top:5px;">
+                                                            <input asp-for="Nom" id="nomEmploye" required="required" class="form-control" />
+                                                            <span asp-validation-for="Nom" class="text-danger"></span>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group row">
+                                                        <label for="quantiteProduit" class="col-4 col-form-label">Identifiant</label>
+                                                        <div class="col-8" style="margin-top:8px;">
+                                                            <input asp-for="Identifiant" id="identifiantEmploye" class="form-control" required="required">
+                                                            <span asp-validation-for="MotDePasseTemporaire" class="text-danger"></span>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="prix" class="col-8 col-form-label">Mot de passe (Temporaire)</label>
+                                                        <div class="col-8" style="margin-top:8px;">
+                                                            <input type="password" asp-for="MotDePasseTemporaire" id="mdpEmploye" class="form-control">
+                                                            <span id="mdp1" asp-validation-for="MotDePasseTemporaire" class="text-danger"></span>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group row">
+                                                        <label for="prix" class="col-8 col-form-label">Confirmation mot de passe </label>
+                                                        <div class="col-8" style="margin-top:8px;">
+                                                            <input type="password" asp-for="MotDePasseTemporaireConfirmation" id="mdpEmploye" class="form-control">
+                                                            <span id="mdp2" asp-validation-for="MotDePasseTemporaireConfirmation" class="text-danger"></span>
+
+                                                        </div>
+                                                    </div>
+
+
+                                                </form>
+                                                <div style="text-align: center; display: none" id="loaderDiv">
+                                                    <img src="~/images/loading.gif" width="150" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <input type="reset" value="Ajouter" class="btn btn-success" id="addEmp" />
+                                                <a href="#" id="annulerBtn" class="btn btn-default" data-dismiss="modal">Annuler</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*Modal supprimer*@
+                            <div class="tab-content">
+                                <div class="modal fade" id="supprimerEmp">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h3 class="modal-title">Supprimer cet employé</h3>
+                                                <a href="#" class="close" data-dismiss="modal">&times;</a>
+                                            </div>
+                                            <div class="modal-body">
+                                                Voulez-vous vraiment supprimer cet employé ?
+                                                <form id="supprimerForm">
+@Html.AntiForgeryToken()
+                                                    <input asp-for="Identifiant" hidden id="identifiantSupp" />
+                                                </form>
+                                                <div style="text-align: center; display: none" id="loaderDiv">
+                                                    <img src="~/images/loading.gif" width="150" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <input type="reset" value="Supprimer" class="btn btn-success" id="supprimerBtn" />
+                                                <a href="#" id="annulerBtn" class="btn btn-default" data-dismiss="modal">Annuler</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div asp-validation-summary="All" class="text-danger"></div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+
+        $('li.active').removeClass('active');
+        $('a[href="' + location.pathname + '"]').closest('li').addClass('active');
+        toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "newestOnTop": false,
+            "progressBar": false,
+            "positionClass": "toast-bottom-right",
+            "preventDuplicates": false,
+            "onclick": null,
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "5000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+        }
+        $('#ajouterEmploye').on('hidden.bs.modal', function () {
+            $(this).find('form').trigger('reset');
+        });
+
+        $("#addEmp").click(function (e) {
+
+            $("#addEmp").prop("disabled", true);
+            $("#loaderDiv").show();
+            var myFormData = $("#empForm").serialize();
+            $.ajax({
+                type: "POST",
+                url: "/Admin/AjouterEmploye",
+                data: myFormData,
+                success: function (data) {
+                    if (!data.success) {
+                        if (data.message == "MDPERROR") {
+                            $('#mdp1').text("Le mot de passe doit contenir au moins une lettre majuscule, un nombre et un caractère spécial.");
+                            $("#loaderDiv").hide();
+                            $("#addEmp").prop("disabled", false);
+                            toastr.error("Il y a une ou des erreurs dans le formulaire.");
+                        }
+                        else {
+                            $("#loaderDiv").hide();
+                            $("#addEmp").prop("disabled", false);
+                            toastr.error(data.message);
+                        }
+                    } else {
+                        $("#loaderDiv").hide();
+                        $("#addEmp").prop("disabled", false);
+                        $("#ajouterEmploye").modal("hide");
+                        $("#empForm").trigger("reset");
+                        $('#employes-list').load(document.URL + ' #employes-list');
+                        toastr.success("Employé ajouté avec succès");
+                    }
+
+
+                },
+                error: function (response) {
+                    $("#loaderDiv").hide();
+                    $('#mdp1').text("allo");
+                    $("#addEmp").prop("disabled", false);
+                    toastr.error("Une erreure est survenue. Vérifier le formulaire.");
+                }
+
+
+            })
+        });
+        $("#supprimerBtn").click(function () {
+            $("#supprimerBtn").prop("disabled", true);
+            $("#loaderDiv").show();
+            var myFormData = $("#supprimerForm").serialize();
+            $.ajax({
+                type: "POST",
+                url: "/Admin/SupprimerEmploye",
+                data: myFormData,
+                success: function () {
+
+                    $("#loaderDiv").hide();
+                    $("#supprimerBtn").prop("disabled", false);
+                    $("#supprimerEmp").modal("hide");
+                    $("#supprimerForm").trigger("reset");
+                    $('#employes-list').load(document.URL + ' #employes-list');
+                    toastr.success("Employe supprimé avec succès");
+
+                }
+
+            })
+        });
+      
+    });
+    function supprimerEmploye(identifiant) {
+       $("#identifiantSupp").val(identifiant);
+    };
+</script>

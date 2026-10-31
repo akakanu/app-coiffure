@@ -1,0 +1,202 @@
+﻿@model EspaceClient
+@{
+    Layout = "_Layout_EspClient";
+}
+
+    <div class="container">
+        <!-- statistique -->
+        <div class="card-columns">
+            <!-- photos -->
+            <div class="card bg-warning">
+                <div class="card-body text-center">
+                    <div class="card-icon">
+                        <i class="material-icons">instagram</i>
+                    </div>
+                    <h3 class="card-text">Total  photos</h3>
+                    <h4 class="card-text">@Model.Posts.Count</h4>
+                </div>
+            </div>
+            <!-- Rendez-vous -->
+            <div class="card bg-success">
+                <div class="card-body text-center">
+                    <div class="card-icon">
+                        <i class="material-icons">alarm</i>
+                    </div>
+                    <h3 class="card-text">Total Rendez-vous</h3>
+                    <h4 class="card-text">@Model.Reservations.Count</h4>
+                </div>
+            </div>
+            <!-- commentaire -->
+            <div class="card bg-info">
+                <div class="card-body text-center">
+                    <div class="card-icon">
+                        <i class="material-icons">grade</i>
+                    </div>
+                    <h3 class="card-text">Total commentaires</h3>
+                    <h4 class="card-text">@Model.Commentaires.Count</h4>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- promotion et in info -->
+        <div class="promoBox info-box info-ribbon">
+            <aside><h3>Promotion et information</h3></aside>
+            <h4>Bienvenu chez Abiba coiffure!</h4>
+            <div class="animcontainer">
+                <div class="marquee-rtl">
+                    <p>En raison du covid-19, nos heure d'ouvertre ont été modifié</p>
+                    <p>Obtenez une coiffure gratuite après 3 coiffure successive chez abiba coiffure</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- /container -->
+        <div class="container-fluid centered">
+            <div class="row">
+                <!-- Rendez-vous -->
+                <div class="col-lg-6 col-md-12">
+                    <div class="card">
+                        <div class="card-header card-header-success">
+                            <h3 class="card-title">Rendez-vous</h3>
+                            <h5 class="card-title">Voici vos prochains rendez-vous </h5> <p class="card-category"> *Vous pouvez consultez la totalité de vos rendez-vous dans votre Agenda</p>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="table table-hover">
+                                <thead class="text-success">
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Date/Heure</th>
+                                        <th>Coiffeur(se)</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        if (i >= Model.Reservations.Count)
+                                        {
+                                            break;
+                                        }
+                                        var item = Model.Reservations[i];
+                                        <tr>
+                                            <td>
+                                                @if (item.Service != null)
+                                                {
+                                                    @item.Service.Nom;
+                                                }
+                                                else
+                                                {
+                                                    @null;
+                                                }
+                                            </td>
+                                            <td> @item.Date.ToString("yyyy-MM-dd") @item.Heure.ToString("HH:mm:ss") </td>
+                                            <td>
+                                                @if (item.Employe != null)
+                                                {
+                                                    @item.Employe.Nom;
+                                                }
+                                                else
+                                                {
+                                                    @null;
+                                                }
+                                            </td>
+                                            <td>
+                                                <a class="btn btn-primary" href="@Url.Action("UpdateRendezVous", "EspaceClient", new { id = item.ReservationId })"><i class="fa fa-edit"></i></a>
+                                            </td>
+                                            <td>
+                                                <form method="post" asp-controller="EspaceClient" asp-action="DeleteRendezVous" asp-route-id="@item.ReservationId" style="display:inline" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <a class="btn btn-primary" asp-area="" asp-action="Reservation" asp-controller="EspaceClient">Prendre un rendez-vous</a>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commentaire -->
+                <div class="col-lg-6 col-md-12">
+                    <div class="card">
+                        <div class="card-header card-header-success">
+                            <h3 class="card-title">Commentaires</h3>
+                            <h5 class="card-title">Laissez votre appreciation </h5> <p class="card-category"> *Vous pouvez evaluer le service rendu</p>
+                        </div>
+                        <div class="card-body">
+                            <div style=" min-height:80px; overflow-x:auto">
+                                <table class="table table-hover">
+                                    <thead class="text-success">
+                                        <tr>
+                                            <th>Auteur</th>
+                                            <th>Commentaires</th>
+                                            <th></th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            if (i >= Model.Commentaires.Count)
+                                            {
+                                                break;
+                                            }
+                                            var item = Model.Commentaires[i];
+                                            <tr>
+                                                <td>
+                                                    <img src="https://bootdey.com/img/Content/user_1.jpg" alt="" class="img-circle" style="width:30px">
+                                                </td>
+                                                <td> @item.Description </td>
+                                                <td>
+                                                    <a class="btn btn-primary" href="@Url.Action("UpdateCommentaire", "EspaceClient", new { id = item.Id })"><i class="fa fa-edit"></i></a>
+                                                </td>
+                                                <td>
+                                                    <form method="post" asp-controller="EspaceClient" asp-action="DeleteCommentaire" asp-route-id="@item.Id" style="display:inline" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <a class="btn btn-primary" asp-area="" asp-action="Commentaire" asp-controller="EspaceClient">Ajouter un commentaire</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="margin-right:50px;margin-left:-20px">
+            <div class="form-group row">
+                @for (int i = 0; i < 3; i++)
+                {
+                    if (i < Model.Posts.Count)
+                    {
+                        var post = Model.Posts[i];
+                        <div class="col-sm-4">
+                            <form method="post" asp-controller="EspaceClient" asp-action="DeletePost" asp-route-id="@post.PostId" style="display:inline;position:absolute" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                            <a href="~/images/galerie/@post.Image" class="image fit"><img src="~/images/galerie/@post.Image" title="@post.Titre" alt="@post.Commentaire" style="width:98%;height:250px" /></a>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="form-group row">
+                @for (int i = 3; i < 6; i++)
+                {
+                    if (i < Model.Posts.Count)
+                    {
+                        var post = Model.Posts[i];
+                        <div class="col-sm-4">
+                            <form method="post" asp-controller="EspaceClient" asp-action="DeletePost" asp-route-id="@post.PostId" style="display:inline;position:absolute" onsubmit="return confirm('Supprimer cet élément ?');"><button type="submit" class="btn btn-primary"><i class="fa fa-close"></i></button></form>
+                            <a href="~/images/galerie/@post.Image" class="image fit"><img src="~/images/galerie/@post.Image" title="@post.Titre" alt="@post.Commentaire" style="width:98%;height:250px" /></a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <br />
+    </div>
+
+
+

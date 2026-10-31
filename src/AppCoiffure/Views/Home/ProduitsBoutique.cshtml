@@ -1,0 +1,31 @@
+﻿@model IEnumerable<AppCoiffure.Models.Produit>
+@*@model string*@
+
+@{
+    ViewData["Title"] = "Produits";
+    Layout = "";
+}
+<!DOCTYPE HTML>
+
+<html>
+<body>
+    @foreach (var produit in Model)
+        {
+    <div class="card text-center col-sm-8">
+        <div class="card-header">
+            <h3 class="card-title">@produit.Nom</h3>
+        </div>
+        <div class="card-body">
+            <div class="card-text"> @produit.Description</div>           
+        </div>
+        <div class="card-footer text-muted">
+            <div class="card-description">Prix : @Math.Round(produit.Prix,2)$</div>
+        </div>
+    </div>
+    }
+    @*<div class="button-container">
+        <h1> ceci sera la liste des produits de type @Model</h1>
+    </div>*@
+
+</body>
+</html>

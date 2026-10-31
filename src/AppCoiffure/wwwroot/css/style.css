@@ -1,0 +1,134 @@
+/* Made with love by Mutiullah Samim*/
+
+@import url('https://fonts.googleapis.com/css?family=Numans');
+.btn-fermer-modal {
+	align-content: center;
+	margin-top: 20px;
+	display: flex; 
+	justify-content: flex-end;
+}
+
+.pink-border {
+	border: 1px solid pink;
+	padding: 5px;
+	margin-left: 3%;
+	margin-right: 3%;
+}
+.backgroundModal {
+	background-color: #f5f6f7;
+}
+#navbar-coiffure {
+	border-radius: 0;
+	background-color: #E26291;
+	color: black !important;
+	border-color: #E26291;
+}
+#navbar-coiffure a{
+	color:black;
+}
+#navbar-coiffure a:hover {
+	color: #f5f6f7;
+}
+.card {
+	height: auto;
+	margin-top: 10px;
+	margin-bottom: 10px;
+	margin-right: 10px;
+	margin-left: 10px;
+	width: auto;
+	background-color: #f5f6f7 !important;
+}
+
+html, body {
+	/*background-image: url('/images/intro.jpg');*/
+	background-size: cover;
+	background-repeat: no-repeat;
+	height: 100%;
+	font-family: 'Numans', sans-serif;
+}
+
+.bodyApp {
+	background-color: #f5f6f7;
+}
+.container {
+	height: 100%;
+	align-content: center;
+}
+
+.social_icon span {
+	font-size: 60px;
+	margin-left: 10px;
+	color: #FFC312;
+}
+
+	.social_icon span:hover {
+		color: white;
+		cursor: pointer;
+	}
+
+.card-header h3 {
+	color: black;
+}
+
+.social_icon {
+	position: absolute;
+	right: 20px;
+	top: -45px;
+}
+
+.input-group-prepend span {
+	width: 50px;
+	background-color: #FFC312;
+	color: black;
+	border: 0 !important;
+}
+
+input:focus {
+	outline: 0 0 0 0 !important;
+	box-shadow: 0 0 0 0 !important;
+}
+
+.remember {
+	color: white;
+}
+
+	.remember input {
+		width: 20px;
+		height: 20px;
+		margin-left: 15px;
+		margin-right: 5px;
+	}
+
+.login_btn {
+	color: black;
+	background-color: #FFC312;
+	width: 100px;
+}
+
+	.login_btn:hover {
+		color: black;
+		background-color: white;
+	}
+
+.links {
+	color: white;
+}
+
+	.links a {
+		margin-left: 4px;
+	}
+.btn-produits {
+	background-color: transparent;
+	width: 20%;
+	height: 100px;
+	/*padding: 10px 10px 10px 10px;*/
+}
+
+.btn-produits:hover {
+	background-color: transparent;
+}
+
+.btn-produits img{
+	width:auto;
+	height:auto;
+}

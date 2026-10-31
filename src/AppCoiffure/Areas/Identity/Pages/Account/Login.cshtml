@@ -1,0 +1,51 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section id="intro">
+    <div class=" content content-center text-center">
+        <header>
+            <h2>Connexion</h2>
+        </header>
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="content content-center text-center">
+            <form id="formClient" method="post">
+
+                <div class="field half first">
+                    <label>Identifiant</label>
+                    <input asp-for="Input.Identifiant" class="form-control" />
+                    <span class="text-danger"></span>
+                </div>
+
+                <div class="field half">
+                    <label>Mot de passe</label>
+                    <input asp-for="Input.Password" class="form-control" />
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+
+                <ul class="actions">
+                    <li><input type="submit" value="Se connecter" /></li>
+                </ul>
+            </form>
+        </div>
+        <div class="content  content-center text-center">
+
+            <div class="form-group">
+                <p>
+                    Mot de passe oublié? <a id="forgot-password" asp-page="./ForgotPassword"> Récuperez-le!</a>
+                </p>
+                <p>
+                    Pas encore inscrit(e)? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl"> Inscrivez-vous!</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

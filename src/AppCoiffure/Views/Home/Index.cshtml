@@ -1,0 +1,292 @@
+﻿
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "_Layout";
+
+}
+
+
+<!DOCTYPE HTML>
+
+<style>
+    .img {
+        height: 600px;
+    }
+</style>
+
+<section id="work" class="main style3 primary">
+    <div class="content">
+        <header>
+            <h2>Vos cheveux sont notre priorité!</h2>
+            <p>
+                Salon Abiba est un salon de coiffure à saveur africaine! Rasta, coloration, tressage et bien plus encore!
+                Chez Abiba coiffure, vous resortirez satisfait(e)! Chez Abiba, il y a de tout! Vous pouvez même consulter nos fameux produits via la boutique en ligne
+                afin de ne pas perdre de temps à chercher lors de votre visite à notre salon.
+            </p>
+        </header>
+
+        <!-- Photos  -->
+        <div class="gallery">
+            <article class="from-left">
+                <a href="~/images/galerie/tresse.jpg" class="image fit"><img src="~/images/galerie/tresse.jpg" title="The Anonymous Red" alt="" /></a>
+            </article>
+            <article class="from-right">
+                <a href="~/images/galerie/tresse2.jpg" class="image fit"><img src="~/images/galerie/tresse2.jpg" title="Airchitecture II" alt="" /></a>
+            </article>
+            <article class="from-left">
+                <a href="~/images/galerie/Men.jpg" class="image fit"><img src="~/images/galerie/Men.jpg" title="Air Lounge" alt="" /></a>
+            </article>
+            <article class="from-right">
+                <a href="~/images/galerie/frissoties.jpg" class="image fit"><img src="~/images/galerie/frissoties.jpg" title="Carry on" alt="" /></a>
+            </article>
+            <article class="from-left">
+                <a href="~/images/galerie/tissage.jpg" class="image fit"><img src="~/images/galerie/tissage.jpg" title="The sparkling shell" alt="" /></a>
+            </article>
+            <article class="from-right">
+                <a href="~/images/galerie/blonde.jpg" class="image fit"><img src="~/images/galerie/blonde.jpg" title="Bent IX" alt="" /></a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<div class="main style3 primary">
+    <div class="row" style="margin-top:20px">
+        <div class="col-md-3 pink-border">
+            <img class="img-fluid img-thumbnail" src="../../images/grosRasta.jpg" alt="">
+            <h2 style="font-style:italic; text-align:center">Coiffure</h2>
+            <ul style="text-align:center">
+                <li>Sample pages using ASP.NET Core Razor Pages</li>
+                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
+            </ul>
+            @*<button class="btn btn-default button">Prendre un rendez-vous</button>*@
+        </div>
+
+        <div class="col-md-3 pink-border">
+            <img class="img-fluid img-thumbnail" src="../../images/grosRasta.jpg" alt="">
+            <h2 style="font-style:italic; text-align:center">Tresse</h2>
+            <ul style="text-align:center">
+                <li>Sample pages using ASP.NET Core Razor Pages</li>
+                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
+            </ul>
+            @*<button class="btn btn-default button">Prendre un rendez-vous</button>*@
+        </div>
+
+        <div class="col-md-3 pink-border">
+            <img class="img-fluid img-thumbnail" src="../../images/grosRasta.jpg" alt="">
+            <h2 style="font-style:italic; text-align:center">Rallonge</h2>
+            <ul style="text-align:center">
+                <li>Sample pages using ASP.NET Core Razor Pages</li>
+                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
+            </ul>
+        </div>
+        <div class="col-md-12 content-center" style="padding-top:20px">
+            <button class="button">Prendre un rendez-vous</button>
+        </div>
+    </div>
+</div>
+
+<div class="box">
+    <div id="myCarousel" class="carousel slide" data-ride="carousel">
+
+        <ol class="carousel-indicators">
+            <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
+            <li data-target="#myCarousel" data-slide-to="1"></li>
+            <li data-target="#myCarousel" data-slide-to="2"></li>
+        </ol>
+
+
+        <div class="carousel-inner">
+
+            <div class="item active">
+                <img src="../../images/passeMeche.jpg" alt="styles1" style="width:100%;">
+                <div class="carousel-caption">
+                    <h3>Los Angeles</h3>
+                    <p>LA is always so much fun!</p>
+                </div>
+            </div>
+
+            <div class="item">
+                <img src="../../images/grosRasta.jpg" alt="styles2" style="width:100%;">
+                <div class="carousel-caption">
+                    <h3>Chicago</h3>
+                    <p>Thank you, Chicago!</p>
+                </div>
+            </div>
+
+            <div class="item">
+                <img src="../../images/banane.jpg" alt="styles3" style="width:100%;">
+                <div class="carousel-caption">
+                    <h3>New York</h3>
+                    <p>We love the Big Apple!</p>
+                </div>
+            </div>
+
+        </div>
+        <a class="left carousel-control" href="#myCarousel" data-slide="prev">
+            <span class="glyphicon glyphicon-chevron-left"></span>
+            <span class="sr-only">Suivant</span>
+        </a>
+        <a class="right carousel-control" href="#myCarousel" data-slide="next">
+            <span class="glyphicon glyphicon-chevron-right"></span>
+            <span class="sr-only">Precedant</span>
+        </a>
+    </div>
+</div>
+
+
+@*<section id="nousjoindre" class="main style3 secondary">
+        <div class="content">
+            <header>
+                <h2>Nous joindre</h2>
+                <p>Vous voulez un rendez-vous avec une de nos talentueuses coiffeuses? N'attendez plus!</p>
+            </header>
+            <div class="box">
+                <div class="row">
+                    <div class="col-md-4">
+                        <img style="height:40px" src="../../images/iconeAdr.jpg" alt="">
+                        <ul>
+                            <li>510 chemin de la canadiére </li>
+                            <li>Québec, Qc G1J 2B4</li>
+                            <li>999-999-999</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-5">
+                        <h3>Heure d'ouverture</h3>
+                        <ul>
+                            <li>Lundi : 10h00 à 16h30  </li>
+                            <li>Mardi : 10h00 à 16h30</li>
+                            <li>Mercredi : 10h00 à 16h30</li>
+                            <li>Jeudi : 10h00 à 20h00 </li>
+                            <li>Vendredi : 10h00 à 20h00</li>
+                            <li>Samedi : 9h30 à 17h00</li>
+                            <li>Dimanche : fermé</li>
+                        </ul>
+                    </div>
+                    <a class="button text-dark" asp-area="" asp-action="RendezVous" asp-controller="Home">Prendre un rendez-vous en ligne</a>
+                    <div class="col-ms-3">
+                        <p>Veuillez noter que nos heures d’ouvertures sont sujettes à changement sans préavis</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>*@
+
+
+
+
+@*<section id="home" class="style1 fullscreen">
+            <div class="content">
+
+                <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
+                        <ol class="carousel-indicators">
+                            <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
+                            <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
+                            <li data-target="#carouselExampleIndicators" data-slide-to="2"></li>
+                        </ol>
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img class="d-block w-100 img" src="../../images/passeMeche.jpg" alt="First slide">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <p>Faites de vos cheveux une importante partie de votre Beauté.</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img class="d-block w-100 img" src="../../images/grosRasta.jpg" alt="Second slide">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <p>Faites de vos cheveux une importante partie de votre Beauté.</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img class="d-block w-100 img" src="../../images/banane.jpg" alt="Third slide">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <p>Nous sommes prêt pour vous et pour vous rendre encore plus beaux et belle.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <a class="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="sr-only">Previous</span>
+                        </a>
+                        <a class="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="sr-only">Next</span>
+                        </a>
+                </div>
+        </div>
+    </section>*@
+
+@*<div style="margin-top:30px">
+
+        <div>
+            <img class="d-block w-100 img" src="../../images/passeMeche.jpg" alt="First slide">
+            <div>
+                <p>Faites de vos cheveux une importante partie de votre Beauté.</p>
+                <button>Learn More</button>
+            </div>
+        </div>
+
+    </div>*@
+
+<!-- service -->
+@*<section id="service" class="main style3 primary">
+        <div class="box">
+            <div class="content">
+                <header>
+                    <h2 style="font-style:italic; text-align:center">Nos differents services</h2>
+                </header>
+
+                <div class="row" style="margin-top:20px">
+                    <div class="col-md-3">
+                        <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">
+                        <h2 style="text-align:center">Coiffure </h2>
+                        <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                        <ul style="text-align:center">
+
+                            <li>Brochin</li>
+                            <li>lissage</li>
+                            <li>lissage</li>
+                        </ul>
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">
+                        <h2 style="font-style:italic; text-align:center">Coiffure </h2>
+                        <b style="color:deeppink;"> A partir de 20$</b>
+                        <ul style="text-align:center">
+                            <li>Brochin</li>
+                            <li>lissage</li>
+                            <li>lissage</li>
+                        </ul>
+
+                    </div>
+
+                    <div class="col-md-3">
+                         <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">
+                        <h2 style="text-align:center">Peruque</h2>
+                        <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                        <ul style="text-align:center">
+                            <li>naturel</li>
+                            <li> <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Synthetique</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-3">
+                        <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">
+                        <h2 style=" text-align:center">Coiffure </h2>
+                        <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
+                        <ul style="text-align:center">
+                            <li>Brochin</li>
+                            <li>lissage</li>
+                            <li>lissage</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>*@
+
+
+
