@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 
 namespace AppCoiffure.Tests;
 
@@ -24,15 +23,14 @@ public class AppFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // UseSetting (et non ConfigureAppConfiguration) : Program.cs lit la chaîne de connexion
+        // dès la création du builder, avant que ConfigureAppConfiguration ne soit appliqué.
         builder.UseEnvironment("Testing");
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string>
-        {
-            ["ConnectionStrings:DefaultConnection"] = $"{ServerConnection.TrimEnd(';')};database={_database}",
-            ["Seed:AdminUserName"] = AdminUser,
-            ["Seed:AdminPassword"] = AdminPassword,
-            ["Seed:DemoUserName"] = DemoUser,
-            ["Seed:DemoPassword"] = DemoPassword,
-        }));
+        builder.UseSetting("ConnectionStrings:DefaultConnection", $"{ServerConnection.TrimEnd(';')};database={_database}");
+        builder.UseSetting("Seed:AdminUserName", AdminUser);
+        builder.UseSetting("Seed:AdminPassword", AdminPassword);
+        builder.UseSetting("Seed:DemoUserName", DemoUser);
+        builder.UseSetting("Seed:DemoPassword", DemoPassword);
     }
 
     /// <summary>Client HTTPS (les cookies d'authentification sont « Secure ») qui ne suit pas les redirections.</summary>
