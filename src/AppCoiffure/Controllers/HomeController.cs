@@ -25,7 +25,8 @@ public class HomeController(SignInManager<Utilisateur> signInManager, Applicatio
     [Route("/Boutique")]
     public async Task<IActionResult> Boutique() => View(await db.Produit.ToListAsync());
 
-    [HttpPost]
+    /// <summary>Liste des produits d'un type, chargée en AJAX par la Boutique (lecture seule, donc en GET).</summary>
+    [HttpGet]
     public async Task<IActionResult> AfficherPrduits(string TypeProduit)
     {
         var model = TypesProduit.Contains(TypeProduit)

@@ -1,26 +1,22 @@
-﻿@model IEnumerable<Produit>
+@model IEnumerable<Produit>
 @{
     ViewData["Title"] = "Boutique";
     Layout = "_Layout";
 }
 
-<!DOCTYPE HTML>
+<div class="button-container col-12">
+    <h2>Sélectionnez un produit :</h2>
+    <br />
+    <button type="button" class="btn-produits col-4" data-type="shampoing"><img src="~/images/produits/produit4.jpg" alt="Shampoings" /></button>
+    <button type="button" class="btn-produits col-4" data-type="extension"><img src="~/images/produits/produit1.jpeg" alt="Extensions" /></button>
+    <button type="button" class="btn-produits col-4" data-type="cheveux"><img src="~/images/produits/produit5.jpg" alt="Cheveux" /></button>
+</div>
+<div id="divListeProduits"></div>
 
-<html>
-<body>
-    
-    <div class="button-container col-12">
-        <h2>Selectionnez un produit: </h2>
-        <br />
-        <button class="btn-produits col-4" onclick="chargerProduits('shampoing')"> <img src="/images/produits/produit4.jpg"/> </button>
-        <button class="btn-produits col-4" onclick="chargerProduits('extension')"> <img src="/images/produits/produit1.jpeg"/> </button>
-        <button class="btn-produits col-4" onclick="chargerProduits('cheveux')"> <img src="/images/produits/produit5.jpg" /> </button>
-        @*<button class="btn-primary" onclick="chargerProduits('shampoing')"> Shampoings</button>
-        <button class="btn-primary" onclick="chargerProduits('extension')"> Extensions </button>
-        <button class="btn-primary" onclick="chargerProduits('cheveux')"> Cheveux </button>*@
-    </div>
-    <div id="divListeProduits">
-
-    </div>
-</body>
-</html>
+@section Scripts {
+    <script>
+        $(".btn-produits").on("click", function () {
+            $("#divListeProduits").load("@Url.Action("AfficherPrduits", "Home")", $.param({ TypeProduit: $(this).data("type") }));
+        });
+    </script>
+}

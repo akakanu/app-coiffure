@@ -1,25 +1,16 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - AppCoiffure</title>
-    <link rel="stylesheet" href="~/css/style.css" />
-    <link rel="stylesheet" href="~/css/main.css" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <title>@ViewData["Title"] - Abiba Coiffure</title>
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/main.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap3/css/bootstrap.min.css" />
 
-    <script src="~/js/site.js"></script>
-    <script src="~/js/main.js"></script>
-    @*<script src="~/js/jquery.min.js"></script>
-    <script src="~/js/jquery.poptrox.min.js"></script>
-    <script src="~/js/jquery.scrolly.min.js"></script>
-    <script src="~/js/jquery.scrollex.min.js"></script>
-    <script src="~/js/skel.min.js"></script>
-    <script src="~/js/util.js"></script>*@
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-
-
+    @* Bibliothèques servies en local (versions vérifiées contre leur empreinte SRI officielle) : jQuery 3.7.1, Bootstrap 3.4.1. *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap3/js/bootstrap.min.js"></script>
 </head>
 <body class="bodyApp">
     <div id="page-container">
@@ -89,7 +80,7 @@
                                     <div class="box">
                                         <div class="row">
                                             <div class="col-md-4">
-                                                <img style="height:40px" src="../../images/iconeAdr.jpg" alt="">
+                                                <img style="height:40px" src="~/images/iconeAdr.jpg" alt="">
                                                 <ul>
                                                     <li>510 chemin de la canadiére </li>
                                                     <li>Québec, Qc G1J 2B4</li>
@@ -132,7 +123,7 @@
                                 <div class="box">
                                     <div class="row" style="margin-top:20px">
                                         <div class="col-auto">
-                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            @*<img class="d-block w-100" src="~/images/grosRasta.jpg" alt="">*@
                                             <h2 style="text-align:center">Coiffure </h2>
                                             <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
                                             <ul style="text-align:center">
@@ -145,7 +136,7 @@
                                         </div>
 
                                         <div class="col-auto">
-                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            @*<img class="d-block w-100" src="~/images/grosRasta.jpg" alt="">*@
                                             <h2 style="font-style:italic; text-align:center">Coiffure </h2>
                                             <b style="color:deeppink;"> A partir de 20$</b>
                                             <ul style="text-align:center">
@@ -157,17 +148,17 @@
                                         </div>
 
                                         <div class="col-auto">
-                                            @* <img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
-                                            <h2 style="text-align:center">Peruque</h2>
+                                            @* <img class="d-block w-100" src="~/images/grosRasta.jpg" alt="">*@
+                                            <h2 style="text-align:center">Perruque</h2>
                                             <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
                                             <ul style="text-align:center">
                                                 <li>naturel</li>
-                                                <li> <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Synthetique</a></li>
+                                                <li>synthétique</li>
                                             </ul>
                                         </div>
 
                                         <div class="col-auto">
-                                            @*<img class="d-block w-100" src="../../images/grosRasta.jpg" alt="">*@
+                                            @*<img class="d-block w-100" src="~/images/grosRasta.jpg" alt="">*@
                                             <h2 style=" text-align:center">Coiffure </h2>
                                             <b style="font-style:italic; color:deeppink;"> A partir de 20$</b>
                                             <ul style="text-align:center">
@@ -187,7 +178,6 @@
                 </div>
 
             <div class="container">
-                <partial name="_CookieConsentPartial" />
                 <main role="main" class="pb-3">
                     @RenderBody()
                 </main>
@@ -200,14 +190,13 @@
             <!-- Icons -->
             <ul class="actions">
                 <li><a href="https://www.twitter.com/" class="icon fa-twitter"><span class="label">Twitter</span></a></li>
-                <li><a href="https://www.facebook.com/abiba.karim.56" class="icon fa-facebook-f"><span class="label">Facebook</span></a></li>
                 <li><a href="https://www.instagram.com/" class="icon fa-instagram"><span class="label">Instagram</span></a></li>
             </ul>
 
             <!-- Menu -->
             <ul class="menu">
-                <li>&copy; Untitled</li>
-                <li>Design: Powerful Team</li>
+                <li>&copy; Abiba Coiffure</li>
+                <li>Projet d'équipe 2020, modernisé en 2026</li>
             </ul>
         </footer>
     </div>

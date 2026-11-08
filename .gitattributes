@@ -1,0 +1,4 @@
+# Bibliothèques front tierces : stockées telles quelles, pour garder des empreintes SRI identiques aux versions officielles.
+src/AppCoiffure/wwwroot/lib/** -text
+src/AppCoiffure/wwwroot/lib2/** -text
+src/AppCoiffure/wwwroot/assets/** -text
