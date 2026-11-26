@@ -1,0 +1,19 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Version de l'application (SemVer). Le tag vX.Y.Z posé après fusion doit correspondre. -->
+    <Version>1.0.0</Version>
+
+    <!-- Analyseurs .NET : règles recommandées, et style vérifié à la compilation. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- En CI (GitHub Actions définit CI=true), tout avertissement fait échouer le build. -->
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

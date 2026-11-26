@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -29,9 +29,9 @@ namespace AppCoiffure.Models
         {
             DateCreation = DateTime.Now;
         }
-        public Commentaire(int id):this()
+        public Commentaire(int id) : this()
         {
-           Id = id;
+            Id = id;
         }
 
         public override bool Equals(object obj)

@@ -163,7 +163,7 @@ public class EspaceClientController(
 
         var maxBytes = configuration.GetValue<long?>("Uploads:MaxBytes") ?? 5 * 1024 * 1024;
         var extension = Path.GetExtension(post.File.FileName).ToLowerInvariant();
-        if (!ExtensionsImage.Contains(extension) || post.File.Length > maxBytes || !post.File.ContentType.StartsWith("image/"))
+        if (!ExtensionsImage.Contains(extension) || post.File.Length > maxBytes || !post.File.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
         {
             ModelState.AddModelError(nameof(post.File), $"Image JPG, PNG, WEBP ou GIF de {maxBytes / 1024 / 1024} Mo maximum.");
             return View("Post", post);

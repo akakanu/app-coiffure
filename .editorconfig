@@ -1,0 +1,42 @@
+# Style et analyse du code d'AppCoiffure.
+# Vérifié dans la CI par `dotnet format --verify-no-changes` et par les analyseurs .NET.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,props,csproj,sln}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Organisation des using et du code
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:suggestion
+dotnet_style_readonly_field = true:suggestion
+
+# CA1848 et CA1873 : délégués LoggerMessage recommandés pour la performance des logs.
+# Désactivées : une dizaine d'appels sur une application à faible trafic, le gain est
+# négligeable et le code deviendrait nettement plus verbeux.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+[tests/**.cs]
+# CA1707 : les noms de tests xUnit utilisent des traits de soulignement
+# (Client_cannot_open_admin_pages), une convention lisible et répandue.
+dotnet_diagnostic.CA1707.severity = none
+# CA1711 : MySqlCollection est une définition de collection xUnit, le suffixe est voulu.
+dotnet_diagnostic.CA1711.severity = none
+
+[**/Migrations/**.cs]
+# Code généré par EF Core : exclu du formatage et de l'analyse.
+generated_code = true

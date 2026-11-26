@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -13,7 +13,7 @@ namespace AppCoiffure.Models
         [Key]
         public int Id { get; set; }
         [Required]
-        public DateTime DernierConsulte{ get; set; }
+        public DateTime DernierConsulte { get; set; }
         public decimal QuantiteStock { get; set; }
         public string ConsultePar { get; set; }
         [ForeignKey("IdEmployeStock")]

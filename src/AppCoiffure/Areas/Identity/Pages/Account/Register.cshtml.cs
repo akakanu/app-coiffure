@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -22,7 +22,7 @@ namespace AppCoiffure.Areas.Identity.Pages.Account
         private readonly RoleManager<IdentityRole> _roleManager;
 
         private readonly ILogger<RegisterModel> _logger;
-     
+
 
         public RegisterModel(
             UserManager<Utilisateur> userManager,
@@ -35,7 +35,7 @@ namespace AppCoiffure.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _roleManager = roleManager;
-        
+
         }
 
         [BindProperty]
