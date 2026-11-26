@@ -109,6 +109,53 @@ public class SecurityTests(AppFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [MySqlFact]
+    public async Task Gallery_upload_rejects_files_that_are_not_images()
+    {
+        var client = await factory.LoginAsync(AppFactory.DemoUser, AppFactory.DemoPassword);
+        var galerie = GalleryFiles();
+
+        var response = await client.PostAsync("/EspaceClient/SavePost", await UploadFormAsync(client, "page.html", "text/html"));
+
+        // Le formulaire est réaffiché avec l'erreur, sans redirection ni fichier enregistré.
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Image JPG, PNG, WEBP ou GIF", await response.Content.ReadAsStringAsync());
+        Assert.Equal(galerie, GalleryFiles());
+    }
+
+    [MySqlFact]
+    public async Task Gallery_upload_accepts_image_type_whatever_its_case()
+    {
+        var client = await factory.LoginAsync(AppFactory.DemoUser, AppFactory.DemoPassword);
+        var avant = GalleryFiles();
+
+        var response = await client.PostAsync("/EspaceClient/SavePost", await UploadFormAsync(client, "photo.png", "IMAGE/PNG"));
+
+        var nouveaux = GalleryFiles().Except(avant).ToList();
+        nouveaux.ForEach(File.Delete);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Single(nouveaux);
+    }
+
+    private static async Task<MultipartFormDataContent> UploadFormAsync(HttpClient client, string fileName, string contentType)
+    {
+        var page = await client.GetStringAsync("/EspaceClient/Post");
+        var fichier = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47]);
+        fichier.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        return new MultipartFormDataContent
+        {
+            { new StringContent(AppFactory.ExtractToken(page)), "__RequestVerificationToken" },
+            { new StringContent("Test d'envoi"), "Titre" },
+            { fichier, "File", fileName },
+        };
+    }
+
+    private string[] GalleryFiles()
+    {
+        var dossier = Path.Combine(factory.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().WebRootPath, "images", "galerie");
+        return Directory.Exists(dossier) ? Directory.GetFiles(dossier) : [];
+    }
+
     private async Task<Utilisateur> FindUserAsync(string userName)
     {
         using var scope = factory.Services.CreateScope();
