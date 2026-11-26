@@ -24,6 +24,7 @@
 @using (Html.BeginForm("SavePost", "EspaceClient", FormMethod.Post, new { enctype = "multipart/form-data" }))
 {
     <input asp-for="PostId" hidden="hidden" />
+    <label for="File" class="sr-only">Image à publier</label>
     <input type="file" id="File" name="File" style="display:none" onchange="readURL(this);"
            accept="image/gif, image/jpeg, image/png, image/webp" />
     <div style="padding:20px">
