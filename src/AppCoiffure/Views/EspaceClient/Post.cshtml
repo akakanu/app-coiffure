@@ -24,12 +24,18 @@
 @using (Html.BeginForm("SavePost", "EspaceClient", FormMethod.Post, new { enctype = "multipart/form-data" }))
 {
     <input asp-for="PostId" hidden="hidden" />
+    <label for="File" class="sr-only">Image à publier</label>
     <input type="file" id="File" name="File" style="display:none" onchange="readURL(this);"
-           accept="image/gif, image/jpeg, image/png" />
+           accept="image/gif, image/jpeg, image/png, image/webp" />
     <div style="padding:20px">
         <div class="form-group row">
             <div align="center" class="col-sm-12">
                 <img id="image" src="Image" style="height:200px" />
+            </div>
+        </div>
+        <div class="row">
+            <div align="center" class="col-sm-12">
+                <span asp-validation-for="File" class="text-danger"></span>
             </div>
         </div>
         <div class="row">

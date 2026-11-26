@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -15,7 +15,7 @@ namespace AppCoiffure.Models
         [Required]
         public DateTime Date { get; set; }
         public string Contenu { get; set; }
-        
+
         [ForeignKey("EmployeRefId")]
         public virtual Utilisateur Employe { get; set; }
 

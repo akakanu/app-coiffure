@@ -47,11 +47,94 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'dotnet-tools.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
-      - name: Build
+      - name: Outils .NET
+        run: dotnet tool restore
+
+      - name: Formatage
+        run: dotnet format AppCoiffure.sln --verify-no-changes --verbosity minimal
+
+      # CI=true (défini par GitHub Actions) active TreatWarningsAsErrors dans Directory.Build.props.
+      - name: Build (aucun avertissement toléré)
         run: dotnet build AppCoiffure.sln -c Release
 
-      - name: Tests
-        run: dotnet test AppCoiffure.sln -c Release --no-build --logger "console;verbosity=normal"
+      - name: Tests et couverture
+        run: >-
+          dotnet test AppCoiffure.sln -c Release --no-build
+          --logger "console;verbosity=normal"
+          --collect "XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Résumé de couverture
+        if: always()
+        run: |
+          dotnet reportgenerator -reports:"TestResults/**/coverage.cobertura.xml"             -targetdir:TestResults/rapport -reporttypes:MarkdownSummaryGithub             -classfilters:"-AppCoiffure.Migrations.*"
+          cat TestResults/rapport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+  sonar:
+    name: Analyse SonarQube Cloud
+    runs-on: ubuntu-latest
+    # Les PR de Dependabot n'ont pas accès aux secrets du dépôt.
+    if: github.actor != 'dependabot[bot]'
+    services:
+      # Vrai MySQL pour les tests d'intégration : migrations, connexion, autorisations.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci-root-password"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      MYSQL_TEST_CONNECTION: server=127.0.0.1;port=3306;user=root;password=ci-root-password
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Historique complet : SonarQube attribue les nouveaux problèmes au bon commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Outils .NET
+        run: dotnet tool restore
+
+      - name: Analyse (début)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >-
+          dotnet sonarscanner begin
+          /k:"akakanu_app-coiffure" /o:"akakanu"
+          /d:sonar.host.url="https://sonarcloud.io"
+          /d:sonar.token="$SONAR_TOKEN"
+          /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+          /d:sonar.exclusions="**/wwwroot/lib/**,**/wwwroot/lib2/**,**/wwwroot/assets/**,**/wwwroot/css2/**,**/Migrations/**"
+          /d:sonar.coverage.exclusions="tests/**,**/Migrations/**"
+
+      # Les règles Sonar s'ajoutent aux avertissements : ici, ils ne doivent pas bloquer le build.
+      - name: Build
+        run: dotnet build AppCoiffure.sln -c Release -p:TreatWarningsAsErrors=false
+
+      - name: Tests et couverture
+        run: >-
+          dotnet test AppCoiffure.sln -c Release --no-build
+          --collect "XPlat Code Coverage;Format=opencover"
+          --results-directory TestResults
+
+      - name: Analyse (fin et envoi)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
