@@ -1,0 +1,8 @@
+[Unit]
+Description=Sauvegarde de la base MySQL d'AppCoiffure
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/app-coiffure/backup.sh
