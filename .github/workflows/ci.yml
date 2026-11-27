@@ -251,3 +251,82 @@ jobs:
             docker push "$tag"
             echo "- \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$TAGS"
+
+  terraform:
+    name: Terraform (plan)
+    runs-on: ubuntu-latest
+    # Les PR de Dependabot n'ont pas accès aux secrets (état, OVH, VPS).
+    if: github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      # Jeton éphémère du job : lecture de l'image privée sur GHCR, pas de jeton permanent.
+      packages: read
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      # État Terraform hébergé par GitLab (projet privé), avec verrouillage.
+      TF_HTTP_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production
+      TF_HTTP_LOCK_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production/lock
+      TF_HTTP_UNLOCK_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production/lock
+      TF_HTTP_LOCK_METHOD: POST
+      TF_HTTP_UNLOCK_METHOD: DELETE
+      TF_HTTP_RETRY_WAIT_MIN: "5"
+      TF_HTTP_USERNAME: ${{ vars.GITLAB_STATE_USERNAME }}
+      TF_HTTP_PASSWORD: ${{ secrets.GITLAB_TOKEN }}
+      OVH_APPLICATION_KEY: ${{ secrets.OVH_APPLICATION_KEY }}
+      OVH_APPLICATION_SECRET: ${{ secrets.OVH_APPLICATION_SECRET }}
+      OVH_CONSUMER_KEY: ${{ secrets.OVH_CONSUMER_KEY }}
+      TF_VAR_acme_email: ${{ vars.ACME_EMAIL }}
+      TF_VAR_ghcr_username: ${{ github.actor }}
+      TF_VAR_ghcr_pull_token: ${{ secrets.GITHUB_TOKEN }}
+      TF_VAR_mysql_root_password: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
+      TF_VAR_admin_password: ${{ secrets.ADMIN_PASSWORD }}
+      TF_VAR_demo_password: ${{ secrets.DEMO_PASSWORD }}
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Scripts d'exploitation (ShellCheck)
+        working-directory: ops
+        run: shellcheck ./*.sh
+
+      - name: Formatage
+        run: terraform fmt -check -recursive
+
+      - name: Accès SSH au VPS (utilisateur deploy)
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          # Empreinte du serveur figée : jamais de StrictHostKeyChecking=no.
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          printf '%s\n' "$VPS_SSH_KEY" | ssh-add -
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+
+      - name: Init
+        run: terraform init -input=false
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Plan
+        run: |
+          terraform plan -input=false -no-color -out=tfplan > plan.txt 2>&1 || { cat plan.txt; exit 1; }
+          cat plan.txt
+          {
+            echo "### Terraform plan"
+            echo '```'
+            grep -E '^(Plan:|No changes|  # )' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
