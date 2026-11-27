@@ -1,12 +1,20 @@
 using AppCoiffure.Data;
 using AppCoiffure.Infrastructure;
 using AppCoiffure.Models;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
+// HEALTHCHECK Docker : « dotnet AppCoiffure.dll healthcheck » interroge l'instance en cours, puis s'arrête.
+if (args is [HealthProbe.Argument])
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    return await HealthProbe.RunAsync(probe, HealthProbe.ReadyUrl(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")));
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +55,17 @@ builder.Services.ConfigureApplicationCookie(options =>
         ? CookieSecurePolicy.SameAsRequest
         : CookieSecurePolicy.Always;
 });
+
+// --- Clés de chiffrement des cookies et des jetons anti-falsification ---
+// Persistées dans un volume : sans cela, chaque redéploiement déconnecte tout le monde
+// et invalide les formulaires ouverts.
+var keysPath = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(keysPath))
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("AppCoiffure")
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
 
 builder.Services.AddTransient<IEmailSender, LoggingEmailSender>();
 builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
@@ -90,7 +109,8 @@ app.MapRazorPages();
 
 await DatabaseStartup.InitializeAsync(app.Services, app.Lifetime.ApplicationStopping);
 
-app.Run();
+await app.RunAsync();
+return 0;
 
 // Rend la classe accessible aux tests d'intégration (WebApplicationFactory).
 public partial class Program;
