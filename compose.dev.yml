@@ -1,0 +1,47 @@
+# Environnement de développement : l'application et MySQL 8.4 en conteneurs.
+#   docker compose -f compose.dev.yml up --build     puis http://localhost:8080
+# Les mots de passe par défaut ne servent qu'à cette base jetable, jamais exposée.
+# Pour les changer : un fichier .env (ignoré par git) avec MYSQL_PASSWORD, ADMIN_PASSWORD, etc.
+name: app-coiffure-dev
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dev-root}
+      MYSQL_DATABASE: appcoiffure
+      MYSQL_USER: appcoiffure
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-dev-app}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    # APP_IMAGE : la CI y passe l'image qu'elle vient de construire (avec --no-build).
+    image: ${APP_IMAGE:-app-coiffure:dev}
+    build:
+      context: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Development : cookies acceptés en HTTP simple (pas de Caddy en local).
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: server=mysql;port=3306;database=appcoiffure;user=appcoiffure;password=${MYSQL_PASSWORD:-dev-app}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-Dev-Admin-2026!}
+      Seed__DemoUserName: demo
+      Seed__DemoPassword: ${DEMO_PASSWORD:-Dev-Demo-2026!}
+    ports:
+      - "8080:8080"
+    volumes:
+      - galerie:/app/wwwroot/images/galerie
+      - keys:/data/keys
+
+volumes:
+  mysql-data:
+  galerie:
+  keys:

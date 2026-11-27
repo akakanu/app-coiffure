@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/TestResults/
+tests/
+.git/
+.github/
+.devcontainer/
+*.md
+**/*.user
+**/appsettings.Development.json
+compose*.yml
+.env
+.env.*
