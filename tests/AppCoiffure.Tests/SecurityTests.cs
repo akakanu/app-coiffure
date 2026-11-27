@@ -110,6 +110,15 @@ public class SecurityTests(AppFactory factory)
     }
 
     [MySqlFact]
+    public async Task Data_protection_keys_are_persisted_to_the_configured_folder()
+    {
+        // Une page avec formulaire oblige l'application à créer sa clé de chiffrement.
+        await factory.CreateHttpsClient().GetStringAsync("/Identity/Account/Login");
+
+        Assert.NotEmpty(Directory.GetFiles(factory.KeysPath, "key-*.xml"));
+    }
+
+    [MySqlFact]
     public async Task Gallery_upload_rejects_files_that_are_not_images()
     {
         var client = await factory.LoginAsync(AppFactory.DemoUser, AppFactory.DemoPassword);

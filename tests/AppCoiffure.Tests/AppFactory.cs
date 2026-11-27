@@ -21,6 +21,9 @@ public class AppFactory : WebApplicationFactory<Program>
 
     public static string ServerConnection => Environment.GetEnvironmentVariable("MYSQL_TEST_CONNECTION");
 
+    /// <summary>Dossier des clés Data Protection, comme le volume monté en production.</summary>
+    public string KeysPath { get; } = Path.Combine(Path.GetTempPath(), $"appcoiffure-keys-{Guid.NewGuid():N}");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // UseSetting (et non ConfigureAppConfiguration) : Program.cs lit la chaîne de connexion
@@ -31,6 +34,7 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Seed:DemoUserName", DemoUser);
         builder.UseSetting("Seed:DemoPassword", DemoPassword);
+        builder.UseSetting("DataProtection:KeysPath", KeysPath);
     }
 
     /// <summary>Client HTTPS (les cookies d'authentification sont « Secure ») qui ne suit pas les redirections.</summary>
