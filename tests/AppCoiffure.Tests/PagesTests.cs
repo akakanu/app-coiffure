@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace AppCoiffure.Tests;
 
@@ -78,5 +79,24 @@ public class PagesTests(AppFactory factory)
             Assert.DoesNotContain("ajax.aspnetcdn.com", html);
             Assert.DoesNotContain("demo.js", html);
         }
+    }
+
+    [MySqlFact]
+    public async Task Home_appointment_links_lead_to_the_real_booking_page()
+    {
+        var client = factory.CreateHttpsClient();
+        var accueil = await client.GetStringAsync("/");
+
+        // Le bouton « Prendre un rendez-vous » mène à la réservation de l'espace client
+        // (l'ancienne section « Nous joindre » de l'accueil est en commentaire depuis 2020).
+        Assert.Equal(1, Regex.Count(accueil, "href=\"/EspaceClient/Reservation\""));
+        Assert.DoesNotContain("/Home/RendezVous", accueil);
+        Assert.DoesNotContain("Sample pages using ASP.NET Core", accueil);
+
+        // L'ancienne maquette n'existe plus, et un visiteur est invité à se connecter puis revient sur la réservation.
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/Home/RendezVous")).StatusCode);
+        var reservation = await client.GetAsync("/EspaceClient/Reservation");
+        Assert.Equal(HttpStatusCode.Redirect, reservation.StatusCode);
+        Assert.Contains("ReturnUrl=%2FEspaceClient%2FReservation", reservation.Headers.Location?.ToString());
     }
 }

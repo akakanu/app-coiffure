@@ -47,8 +47,6 @@ public class HomeController(SignInManager<Utilisateur> signInManager, Applicatio
         return Redirect("/Boutique");
     }
 
-    public IActionResult RendezVous() => View();
-
     public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
