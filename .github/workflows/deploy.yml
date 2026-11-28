@@ -26,11 +26,14 @@ jobs:
   deploy:
     name: Production (coiffure.akale.ovh)
     runs-on: ubuntu-latest
-    # Jamais depuis une branche ni une CI en échec : seulement main, après succès.
+    # Jamais depuis une branche, un fork ou une CI en échec : seulement un push sur main
+    # de ce dépôt, après succès. Le code d'un fork n'atteint jamais les secrets de production.
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
       github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     environment:
       name: production
       url: https://coiffure.akale.ovh
