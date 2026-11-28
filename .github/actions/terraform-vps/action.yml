@@ -1,0 +1,37 @@
+name: Terraform et accès au VPS
+description: >-
+  Installe Terraform, charge la clé SSH de l'utilisateur deploy avec l'empreinte figée du VPS,
+  puis initialise infra/ sur l'état GitLab. Les variables TF_HTTP_*, OVH_* et TF_VAR_*
+  sont fournies par le job appelant.
+inputs:
+  ssh-key:
+    description: Clé privée SSH de l'utilisateur deploy.
+    required: true
+  known-hosts:
+    description: Empreinte du serveur (ligne known_hosts).
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_version: 1.17.2
+        terraform_wrapper: false
+
+    - name: Accès SSH au VPS (utilisateur deploy)
+      shell: bash
+      env:
+        VPS_SSH_KEY: ${{ inputs.ssh-key }}
+        VPS_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        # Empreinte du serveur figée : jamais de StrictHostKeyChecking=no.
+        install -m 700 -d ~/.ssh
+        printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        eval "$(ssh-agent -s)"
+        printf '%s\n' "$VPS_SSH_KEY" | ssh-add -
+        echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+
+    - name: Init
+      shell: bash
+      working-directory: infra
+      run: terraform init -input=false

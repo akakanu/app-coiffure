@@ -1,0 +1,133 @@
+name: Déploiement
+
+# Après une CI verte sur main (image sha-xxxxxxx publiée sur GHCR), ou à la main pour
+# redéployer un tag précis (par exemple une version 1.0.0, ou un retour arrière volontaire).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag de l'image à déployer (vide : celui du dernier commit de main)"
+        required: false
+        type: string
+
+# Un seul déploiement à la fois, jamais interrompu en cours de route.
+concurrency:
+  group: deploiement-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Production (coiffure.akale.ovh)
+    runs-on: ubuntu-latest
+    # Jamais depuis une branche, un fork ou une CI en échec : seulement un push sur main
+    # de ce dépôt, après succès. Le code d'un fork n'atteint jamais les secrets de production.
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    environment:
+      name: production
+      url: https://coiffure.akale.ovh
+    permissions:
+      contents: read
+      # Jeton éphémère du job : le Docker du VPS l'utilise pour tirer l'image privée.
+      packages: read
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      TF_HTTP_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production
+      TF_HTTP_LOCK_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production/lock
+      TF_HTTP_UNLOCK_ADDRESS: https://gitlab.com/api/v4/projects/${{ vars.GITLAB_STATE_PROJECT_ID }}/terraform/state/production/lock
+      TF_HTTP_LOCK_METHOD: POST
+      TF_HTTP_UNLOCK_METHOD: DELETE
+      TF_HTTP_RETRY_WAIT_MIN: "5"
+      TF_HTTP_USERNAME: ${{ vars.GITLAB_STATE_USERNAME }}
+      TF_HTTP_PASSWORD: ${{ secrets.GITLAB_TOKEN }}
+      OVH_APPLICATION_KEY: ${{ secrets.OVH_APPLICATION_KEY }}
+      OVH_APPLICATION_SECRET: ${{ secrets.OVH_APPLICATION_SECRET }}
+      OVH_CONSUMER_KEY: ${{ secrets.OVH_CONSUMER_KEY }}
+      TF_VAR_acme_email: ${{ vars.ACME_EMAIL }}
+      TF_VAR_ghcr_username: ${{ github.actor }}
+      TF_VAR_ghcr_pull_token: ${{ secrets.GITHUB_TOKEN }}
+      TF_VAR_mysql_root_password: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
+      TF_VAR_admin_password: ${{ secrets.ADMIN_PASSWORD }}
+      TF_VAR_demo_password: ${{ secrets.DEMO_PASSWORD }}
+      TF_IN_AUTOMATION: "1"
+      SITE: https://coiffure.akale.ovh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Le commit exact validé par la CI, et non le dernier de main.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/terraform-vps
+        with:
+          ssh-key: ${{ secrets.VPS_SSH_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+
+      - name: Version à déployer et version actuelle
+        id: tags
+        env:
+          INPUT_TAG: ${{ inputs.image_tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # Même format que metadata-action dans ci.yml : sha- et 7 caractères.
+          cible="${INPUT_TAG:-sha-${HEAD_SHA:0:7}}"
+          # Vide au premier déploiement : il n'y a alors rien vers quoi revenir.
+          actuel="$(terraform output -raw image_tag 2>/dev/null || true)"
+          echo "cible=$cible" >> "$GITHUB_OUTPUT"
+          echo "actuel=$actuel" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Déploiement"
+            echo "- Version demandée : \`$cible\`"
+            echo "- Version en production avant : \`${actuel:-aucune (premier déploiement)}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply
+        env:
+          TF_VAR_image_tag: ${{ steps.tags.outputs.cible }}
+        run: terraform apply -input=false -auto-approve -no-color
+
+      - name: Tests de fumée (HTTPS)
+        id: fumee
+        run: |
+          # Le premier certificat Let's Encrypt peut prendre une à deux minutes : 5 minutes de marge.
+          verifier() {
+            local chemin="$1" attendu="$2" code
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$SITE$chemin" || echo 000)"
+            [[ "$code" == "$attendu" ]] || { echo "  $chemin : $code (attendu $attendu)"; return 1; }
+            echo "  $chemin : $code"
+          }
+          for tentative in $(seq 1 30); do
+            echo "Tentative $tentative"
+            # curl vérifie le certificat : un certificat invalide fait échouer le test.
+            if verifier /health/ready 200 && verifier / 200 \
+              && verifier /Identity/Account/Login 200 && verifier /Admin 302; then
+              echo "Production opérationnelle." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Tests de fumée en échec." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Retour arrière
+        if: failure() && steps.fumee.outcome == 'failure' && steps.tags.outputs.actuel != ''
+        env:
+          TF_VAR_image_tag: ${{ steps.tags.outputs.actuel }}
+          PRECEDENT: ${{ steps.tags.outputs.actuel }}
+        run: |
+          terraform apply -input=false -auto-approve -no-color
+          echo "Retour arrière effectué vers \`$PRECEDENT\`." | tee -a "$GITHUB_STEP_SUMMARY"

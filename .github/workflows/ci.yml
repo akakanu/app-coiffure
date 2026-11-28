@@ -290,32 +290,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: 1.17.2
-          terraform_wrapper: false
-
       - name: Scripts d'exploitation (ShellCheck)
         working-directory: ops
         run: shellcheck ./*.sh
 
+      - uses: ./.github/actions/terraform-vps
+        with:
+          ssh-key: ${{ secrets.VPS_SSH_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+
       - name: Formatage
         run: terraform fmt -check -recursive
-
-      - name: Accès SSH au VPS (utilisateur deploy)
-        env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
-          # Empreinte du serveur figée : jamais de StrictHostKeyChecking=no.
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          eval "$(ssh-agent -s)"
-          printf '%s\n' "$VPS_SSH_KEY" | ssh-add -
-          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
-
-      - name: Init
-        run: terraform init -input=false
 
       - name: Validate
         run: terraform validate
