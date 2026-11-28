@@ -54,33 +54,24 @@
         <div class="col-md-3 pink-border">
             <img class="img-fluid img-thumbnail" src="~/images/grosRasta.jpg" alt="">
             <h2 style="font-style:italic; text-align:center">Coiffure</h2>
-            <ul style="text-align:center">
-                <li>Sample pages using ASP.NET Core Razor Pages</li>
-                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
-            </ul>
+            <p style="text-align:center">Coupe, brushing et coloration, pour femmes, hommes et enfants, avec des conseils adaptés à votre type de cheveux.</p>
             @*<button class="btn btn-default button">Prendre un rendez-vous</button>*@
         </div>
 
         <div class="col-md-3 pink-border">
             <img class="img-fluid img-thumbnail" src="~/images/grosRasta.jpg" alt="">
             <h2 style="font-style:italic; text-align:center">Tresse</h2>
-            <ul style="text-align:center">
-                <li>Sample pages using ASP.NET Core Razor Pages</li>
-                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
-            </ul>
+            <p style="text-align:center">Tresses africaines, nattes collées et box braids, réalisées avec soin pour un résultat qui dure.</p>
             @*<button class="btn btn-default button">Prendre un rendez-vous</button>*@
         </div>
 
         <div class="col-md-3 pink-border">
             <img class="img-fluid img-thumbnail" src="~/images/grosRasta.jpg" alt="">
             <h2 style="font-style:italic; text-align:center">Rallonge</h2>
-            <ul style="text-align:center">
-                <li>Sample pages using ASP.NET Core Razor Pages</li>
-                <li>Theming using <a href="https://go.microsoft.com/fwlink/?LinkID=398939">Bootstrap</a></li>
-            </ul>
+            <p style="text-align:center">Pose d'extensions et de rallonges pour gagner en longueur et en volume, avec un rendu naturel.</p>
         </div>
         <div class="col-md-12 content-center" style="padding-top:20px">
-            <button class="button">Prendre un rendez-vous</button>
+            <a class="button" asp-controller="EspaceClient" asp-action="Reservation">Prendre un rendez-vous</a>
         </div>
     </div>
 </div>
@@ -162,7 +153,7 @@
                             <li>Dimanche : fermé</li>
                         </ul>
                     </div>
-                    <a class="button text-dark" asp-area="" asp-action="RendezVous" asp-controller="Home">Prendre un rendez-vous en ligne</a>
+                    <a class="button text-dark" asp-area="" asp-controller="EspaceClient" asp-action="Reservation">Prendre un rendez-vous en ligne</a>
                     <div class="col-ms-3">
                         <p>Veuillez noter que nos heures d’ouvertures sont sujettes à changement sans préavis</p>
                     </div>
