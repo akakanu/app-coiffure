@@ -87,8 +87,9 @@ public class PagesTests(AppFactory factory)
         var client = factory.CreateHttpsClient();
         var accueil = await client.GetStringAsync("/");
 
-        // Les deux boutons « Prendre un rendez-vous » mènent à la réservation de l'espace client.
-        Assert.Equal(2, Regex.Count(accueil, "href=\"/EspaceClient/Reservation\""));
+        // Le bouton « Prendre un rendez-vous » mène à la réservation de l'espace client
+        // (l'ancienne section « Nous joindre » de l'accueil est en commentaire depuis 2020).
+        Assert.Equal(1, Regex.Count(accueil, "href=\"/EspaceClient/Reservation\""));
         Assert.DoesNotContain("/Home/RendezVous", accueil);
         Assert.DoesNotContain("Sample pages using ASP.NET Core", accueil);
 
